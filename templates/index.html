@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Irrigation System</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #56ccf2, #2f80ed);
+      color: #333;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2f80ed;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #444;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #2f80ed;
+      box-shadow: 0 0 5px rgba(47,128,237,0.3);
+    }
+
+    button {
+      background: #2f80ed;
+      color: #fff;
+      font-size: 1rem;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #1c5db3;
+    }
+
+    .notification {
+      background: #e8f4fc;
+      padding: 12px;
+      border-left: 5px solid #2f80ed;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .result {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 15px;
+      background: #f9f9f9;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .result h2 {
+      text-align: left;
+      margin-bottom: 15px;
+    }
+
+    .water-amount {
+      background: #e6f9f0;
+      color: #0d6832;
+      padding: 20px;
+      border-left: 6px solid #28a745;
+      font-size: 1.4rem;
+      font-weight: bold;
+      border-radius: 10px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .highlight-box {
+      background: #fff7e6;
+      color: #7c5a00;
+      padding: 12px;
+      border-left: 5px solid #ffb300;
+      margin: 15px 0;
+      border-radius: 8px;
+    }
+
+    .suggestion-category {
+      margin-bottom: 20px;
+      background: #f5f8ff;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #2f80ed;
+    }
+    .suggestion-category h3 {
+      margin-bottom: 8px;
+      color: #2f80ed;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .suggestion-list {
+      list-style: none;
+      padding-left: 15px;
+    }
+    .suggestion-list li {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+    }
+    .suggestion-list li:before {
+      content: "✓";
+      color: #28a745;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .icon {
+      font-size: 1.6rem;
+      margin-right: 6px;
+      color: #2f80ed;
+    }
+
+    @media(max-width: 600px) {
+      .container {
+        margin: 20px;
+        padding: 20px;
+      }
+      .water-amount {
+        font-size: 1.2rem;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="ri-plant-line"></i> Smart Irrigation System</h1>
+    <h2>Get Precise Irrigation Recommendations</h2>
+
+    <div class="notification" id="sensorNotification">
+      <p id="notificationText"></p>
+    </div>
+
+    <form id="irrigationForm">
+      <div class="form-group">
+        <label><i class="ri-seedling-line icon"></i>Crop Name</label>
+        <input type="text" id="crop_name" name="crop_name" required>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-landscape-line icon"></i>Soil Type</label>
+        <select id="soil_type" name="soil_type" required>
+          <option value="">Select Soil Type</option>
+          <option value="Sandy">Sandy</option>
+          <option value="Loamy">Loamy</option>
+          <option value="Clay">Clay</option>
+          <option value="Silty">Silty</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-leaf-line icon"></i>Plant Stage</label>
+        <select id="plant_stage" name="plant_stage" required>
+          <option value="">Select Plant Stage</option>
+          <option value="Seedling">Seedling</option>
+          <option value="Vegetative">Vegetative</option>
+          <option value="Flowering">Flowering</option>
+          <option value="Fruiting">Fruiting</option>
+          <option value="Mature">Mature</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-temp-cold-line icon"></i>Temperature (°C)</label>
+        <input type="number" id="temperature" name="temperature" step="0.1" required>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-drop-line icon"></i>Humidity (%)</label>
+        <input type="number" id="humidity" name="humidity" min="0" max="100" required>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-water-percent-line icon"></i>Soil Moisture Level (%)</label>
+        <input type="number" id="moisture_level" name="moisture_level" min="0" max="100" required>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-cloud-rain-line icon"></i>Rain Forecast</label>
+        <select id="rain_forecast" name="rain_forecast" required>
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label><i class="ri-sun-line icon"></i>Other Conditions</label>
+        <input type="text" id="other_conditions" name="other_conditions" placeholder="e.g., Sunny, Windy">
+      </div>
+
+      <button type="submit"><i class="ri-magic-line"></i> Get Recommendation</button>
+    </form>
+
+    <div class="result" id="result" style="display:none;">
+      <h2><i class="ri-lightbulb-flash-line"></i> Recommendation</h2>
+      <div id="recommendationContent"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkSensorData();
+      setInterval(checkSensorData, 10000);
+    });
+
+    function checkSensorData() {
+      fetch('/latest-sensor-data')
+        .then(response => response.json())
+        .then(data => {
+          if (data.sensor_data && Object.keys(data.sensor_data).length > 0) {
+            const sensorData = data.sensor_data;
+            const notification = document.getElementById('sensorNotification');
+            const notificationText = document.getElementById('notificationText');
+
+            if (sensorData.temperature) document.getElementById('temperature').value = sensorData.temperature;
+            if (sensorData.humidity) document.getElementById('humidity').value = sensorData.humidity;
+            if (sensorData.moisture_level) document.getElementById('moisture_level').value = sensorData.moisture_level;
+            if (sensorData.rain_forecast) document.getElementById('rain_forecast').value = sensorData.rain_forecast;
+
+            const timestamp = new Date(data.last_update).toLocaleString();
+            notificationText.innerHTML = `✅ Sensor data auto-filled (${timestamp})`;
+            notification.style.display = 'block';
+            setTimeout(() => {
+              notification.style.display = 'none';
+            }, 5000);
+          }
+        })
+        .catch(error => console.error("Error fetching sensor data:", error));
+    }
+
+    document.getElementById('irrigationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = {
+        crop_name: document.getElementById('crop_name').value,
+        soil_type: document.getElementById('soil_type').value,
+        plant_stage: document.getElementById('plant_stage').value,
+        temperature: parseFloat(document.getElementById('temperature').value),
+        humidity: parseFloat(document.getElementById('humidity').value),
+        moisture_level: parseFloat(document.getElementById('moisture_level').value),
+        rain_forecast: document.getElementById('rain_forecast').value,
+        other_conditions: document.getElementById('other_conditions').value || 'Normal'
+      };
+
+      fetch('/predict-water', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        const resultDiv = document.getElementById('result');
+        const contentDiv = document.getElementById('recommendationContent');
+        
+        let html = `
+          <p><strong>Source:</strong> ${data.source}</p>
+          <div class="water-amount"><i class="ri-drop-fill"></i> Recommended Water: ${data.predicted_water_ml} mL</div>
+          <p><strong>Moisture Analysis:</strong> ${data.moisture_analysis}</p>
+        `;
+        
+        if (data.water_deficit !== undefined) {
+          if (data.water_deficit > 0) {
+            html += `<div class="highlight-box"><strong>Water Deficit:</strong> ${data.water_deficit.toFixed(2)}% needed</div>`;
+          } else if (data.water_deficit < 0) {
+            html += `<div class="highlight-box"><strong>Water Excess:</strong> ${Math.abs(data.water_deficit).toFixed(2)}% reduction recommended</div>`;
+          }
+        }
+        
+        if (data.categorized_suggestions) {
+          html += `<h3><i class="ri-lightbulb-flash-line"></i> Detailed Recommendations:</h3>`;
+          
+          // Define icons for each category
+          const categoryIcons = {
+            "water_amount": "ri-drop-line",
+            "irrigation_timing": "ri-time-line",
+            "soil_management": "ri-landscape-line",
+            "precautions": "ri-error-warning-line",
+            "additional_considerations": "ri-information-line"
+          };
+          
+          for (const [category, suggestions] of Object.entries(data.categorized_suggestions)) {
+            if (suggestions.length > 0) {
+              const categoryName = category.replace(/_/g," ").replace(/\b\w/g, c => c.toUpperCase());
+              html += `
+                <div class="suggestion-category">
+                  <h3><i class="${categoryIcons[category] || 'ri-list-check'}"></i> ${categoryName}:</h3>
+                  <ul class="suggestion-list">
+                    ${suggestions.map(s => `<li>${s}</li>`).join('')}
+                  </ul>
+                </div>`;
+            }
+          }
+        }
+        
+        if (data.extra_info) html += `<p><em>${data.extra_info}</em></p>`;
+        
+        contentDiv.innerHTML = html;
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(error => { 
+        console.error("Error:", error); 
+        alert("Error getting recommendation."); 
+      });
+    });
+  </script>
+</body>
+</html>
